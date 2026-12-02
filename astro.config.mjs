@@ -20,6 +20,10 @@ export default defineConfig({
 			},
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/custom.css'],
+			components: {
+				// 在默认页脚后追加 CC BY-SA 4.0 授权提示
+				Footer: './src/components/Footer.astro',
+			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/pcdn-detector/docs' },
 			],

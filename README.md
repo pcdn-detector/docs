@@ -88,6 +88,16 @@ npm run preview   # 预览构建产物
 - **链接**：站内链接统一绝对路径，不写相对链接；避免只改文件名不补重定向。
 - **术语**：首次出现给全称与简称，例如“全 UDP 端口封禁（全端口封禁）”。
 
+## 许可证
+
+- **项目代码**（构建脚本、配置、组件等）采用 [MIT](LICENSE) 许可协议。
+- **文档内容**（`src/content/` 下的 Markdown / MDX 等）采用
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) 授权，转载或改编需署名
+  并以相同协议共享。
+
+文档页（`/404` 除外）的页脚会显示 CC BY-SA 4.0 提示，由覆盖 Starlight 的 `Footer` 组件
+（`src/components/Footer.astro`）实现；404 页只保留默认页脚。两者详见 [LICENSE](LICENSE)。
+
 ## 相关仓库
 
 - Go 版内核：<https://github.com/Womsxd/pcdn-detector>

@@ -1,0 +1,36 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+
+// 404 页不展示文档授权提示，只保留默认页脚。
+const isNotFound = Astro.url.pathname.replace(/\/+$/, '') === '/404';
+---
+
+<DefaultFooter />
+
+{
+	!isNotFound && (
+		<div class="cc-license">
+			<p>
+				除特别注明外，本站文档内容采用
+				<a
+					rel="license noopener"
+					href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans"
+					target="_blank">知识共享 署名-相同方式共享 4.0 国际（CC BY-SA 4.0）</a
+				>
+				许可协议授权。
+			</p>
+		</div>
+	)
+}
+
+<style>
+	.cc-license {
+		margin-top: 1.5rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		text-align: center;
+	}
+	.cc-license p {
+		margin: 0;
+	}
+</style>
