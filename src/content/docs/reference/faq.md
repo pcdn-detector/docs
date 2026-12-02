@@ -94,7 +94,8 @@ curl -XPOST localhost:8080/api/v1/unban \
 
 **面板「下载/更新」返回 404**
 
-默认仓库没有公开 Release 时会出现。改用自定义完整地址，或本地编译后上传到 `/usr/bin/pcdn-detect`。
+默认仓库没有公开 Release 时会出现（C 版默认仓库为 `pcdn-detector-c`）。改用自定义完整地址，
+或本地编译后上传到 `/usr/bin/pcdn-detect`。
 
 **概览页版本显示 `sh: ... Permission denied`**
 

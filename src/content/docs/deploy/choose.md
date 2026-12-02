@@ -10,7 +10,7 @@ description: Go 版与 C 版的实现差异与适用场景。
 
 | 维度 | Go 版 `pcdn-detector` | C 版 `pcdn-detector-c` |
 | --- | --- | --- |
-| 语言 / 工具链 | Go 1.27.3+，`CGO_ENABLED=0` | C23，GCC 14+ / Clang 18+ |
+| 语言 / 工具链 | Go 1.27.3+，`CGO_ENABLED=0` | C23，GCC 13+ / Clang 16+（`-std=c23` 需 GCC 14+ / Clang 18+） |
 | 运行时 | Go runtime + GC | pthread，**无 GC** |
 | 抓包 | AF_PACKET + **TPACKET_V3** 环形缓冲 | AF_PACKET + **TPACKET_V2** 环形缓冲 |
 | 内核过滤 | 经典 BPF，解析前丢弃无关报文 | 同左 |
@@ -22,8 +22,10 @@ description: Go 版与 C 版的实现差异与适用场景。
 
 ## 选型建议
 
-- **默认选 Go 版**。内存控制项 `memory_limit` / `gc_percent` 真实生效，调优手段更完整。
-- **这些情况考虑 C 版**：
+- **LuCI 面板的「下载/更新」默认选中 C 版**（`build_variant = "c"`，默认仓库 `pcdn-detector-c`），
+  开箱即用、无需再切版本即可安装。
+- **需要完整内存调优时选 Go 版**：`memory_limit` / `gc_percent` 真实生效，调优手段更完整。
+- **这些情况适合 C 版**：
   - 设备内存极小，希望避开 GC 抖动与 Go 运行时开销；
   - 需要一个静态链接、无运行时依赖的极小 ELF；
   - 你已经在用 C 版并希望保持一致的运维方式。

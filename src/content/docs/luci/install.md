@@ -99,11 +99,15 @@ scp -r luasrc root /tmp/
 ssh root@192.168.1.1 '
   cp -r /tmp/luasrc/* /usr/lib/lua/luci/ &&
   cp -r /tmp/root/* / &&
+  [ -f /etc/config/pcdn-detector ] || cp /usr/share/pcdn-detector/pcdn-detector.config /etc/config/pcdn-detector &&
   chmod +x /etc/init.d/pcdn-detector /etc/uci-defaults/40_luci-pcdn-detector /usr/share/pcdn-detector/update.sh &&
   /etc/init.d/pcdn-detector enable &&
   rm -f /tmp/luci-indexcache && rm -rf /tmp/luci-modulecache
 '
 ```
+
+`/etc/config/pcdn-detector` 不随包安装，默认值存放在 `/usr/share/pcdn-detector/pcdn-detector.config`，
+由 `postinst` / `uci-defaults`（或上面的手动步骤）在文件缺失时创建，升级保留用户设置。
 
 手动安装前确认 `luci-compat`：
 

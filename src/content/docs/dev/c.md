@@ -16,8 +16,8 @@ make                                      # -> bin/pcdn-detect
 make test                                 # 单元 / HTTP / CLI
 ```
 
-要求 C23 编译器（GCC 14+ / Clang 18+；GCC 13 / Clang 16 需把 Makefile 的 `-std=c23` 改为
-`-std=c2x`）。**不要直接改 `third_party/` 下的代码**：修复应提交
+要求 C23 编译器（GCC 13+ / Clang 16+；Makefile 用 `-std=c23`，需 GCC 14+ / Clang 18+，更旧的把
+`-std=c23` 改为 `-std=c2x`）。**不要直接改 `third_party/` 下的代码**：修复应提交
 上游，或在 `src/` 中封装/规避，保证 submodule 仍可升级。
 
 ## 与上游对齐

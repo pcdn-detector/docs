@@ -12,8 +12,8 @@ description: pcdn-detect 的默认 TOML 模板，含逐项注释，可直接复�
 #
 # 命令行参数优先于本文件：显式指定的参数会覆盖此处的同名配置。
 # 配置按功能分块：[detect] 检测、[capture] 抓包、[memory] 内存、
-# [log] 日志展示、[filter] 黑白名单、[firewall] 防火墙对接、[full_ban] 全端口封禁、
-# [upnp] UPnP 拦截、[http] HTTP API。
+# [log] 日志展示、[http] HTTP API、[filter] 黑白名单、[firewall] 防火墙对接、
+# [full_ban] 全端口封禁、[upnp] UPnP 拦截。
 
 # ===== 检测参数 =====
 [detect]

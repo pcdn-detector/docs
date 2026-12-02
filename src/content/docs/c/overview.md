@@ -5,6 +5,7 @@ description: pcdn-detector-c 的线程模型、模块划分、无 GC 设计以�
 
 `pcdn-detector-c` 是 C 语言移植版：行为、配置格式、命令行参数、HTTP API 与状态
 继承格式均与 Go 版保持一致，运行时改为 **pthread + AF_PACKET**，便于在 OpenWrt 上静态链接部署。
+需要支持 C23 的编译器（GCC 13+ / Clang 16+；`-std=c23` 需 GCC 14+ / Clang 18+）。
 
 选型建议见[选择后端实现](/deploy/choose/)，配置与功能见[配置总览](/config/overview/)。
 
@@ -74,7 +75,7 @@ description: pcdn-detector-c 的线程模型、模块划分、无 GC 设计以�
 
 ```bash
 make GIT_HASH=dev
-./bin/pcdn-detect --version     # 0.0.1-beta.2+dev
+./bin/pcdn-detect --version     # 0.0.1+dev（主版本可带 -alpha / -beta 等预发布后缀）
 ```
 
 构建、交叉编译与静态链接的完整说明见[构建体系详解](/c/build-details/)。

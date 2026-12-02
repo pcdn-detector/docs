@@ -38,7 +38,8 @@ description: pcdn-detect 的全部命令行选项、优先级与常用示例。
   报错退出、**不覆盖**；生成后立即退出，不加载配置，也不在当前目录留下文件。
 - **`-T` / `--test-config`**：通过返回 `0`，失败返回 `1`；不启动抓包 / HTTP / 防火墙，不创建配置
   文件。热重载在应用变更前跑同一套校验。
-- **`-v` / `--version`**：形如 `0.0.1-beta.2+<git 短哈希>`，哈希为 SemVer build metadata；
+- **`-v` / `--version`**：形如 `0.0.1+<git 短哈希>`，哈希为 SemVer build metadata；
+  主版本可带预发布后缀（如 `-alpha`、`-beta`，例如 `0.0.1-beta.1+<hash>`）。
   未注入哈希时显示 `+unknown`。该选项不加载也不创建配置文件。
 - **`-c`**：显式指定后**不走候选顺序**（`config.toml` → `pcdn-detect.toml`），也不自动创建。
 - **`-P` / `--protocol`**：不仅决定抓包过滤，也决定封禁协议与 nftables 预建集合。

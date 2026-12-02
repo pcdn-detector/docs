@@ -22,6 +22,9 @@ description: 概览、配置编辑、日志、下载更新、直连模式与常�
 
 - 启用 HTTP API 后展示**设备级统计**：每设备 IPv4 / IPv6 的端口条目数与封禁数（含 UDP / TCP 拆分），
   可下钻「端口明细」（按地址族、封禁状态筛选 + 分页）和「对端 N」（分页上限受 `device_ip_limit` 约束）。
+- 计数卡片显示「累计触发端口」（取 `/api/v1/status` 的 `triggered_ports`，同一端口一轮告警只计一次，
+  解封后再次触发会重新计数）；后端较旧、响应没有该字段时自动回退显示「累计告警」（`alerts`），
+  不会用告警数冒充端口数。
 - `port_evictions` / `port_drops` 大于 0 时提示 `[memory] max_ports` 已生效。
 
 实时统计默认每 5 秒刷新一次，可用「自动刷新」开关关闭（选择会记住）。页面切到后台时停止轮询，
@@ -30,6 +33,9 @@ description: 概览、配置编辑、日志、下载更新、直连模式与常�
 ## 配置编辑
 
 - **完整 TOML 文本编辑**：像编辑普通文本一样修改全文，保留注释、黑白名单与未知配置项；
+- 编辑器上方提供**场景预设**（标准 / 严格封禁 / 宽松防误判 / 仅监控不封禁 / 低内存路由）、HTTP API
+  快捷配置与常用项快切（协议 / 阈值 / 日志等级等），点击后由前端 `@decimalturn/toml-patch` 就地改写
+  对应键值并保留注释与其它配置项，旧浏览器回退到纯文本改写；
 - 保存前调用 `pcdn-detect -T` 校验，**失败不写盘**；支持 `Ctrl/Cmd+S`；
 - 校验通过后：服务运行中 → `kill -HUP` 原地热重载（不重启、不丢封禁状态）；已启用但未运行 →
   自动启动；未启用 → 仅保存；
@@ -58,8 +64,8 @@ description: 概览、配置编辑、日志、下载更新、直连模式与常�
 | --- | --- | --- |
 | 更新源 | `GitHub` | `https://github.com/<repo>/releases/latest/download` |
 | 更新源 | `CNB` | `https://cnb.cool/<repo>/-/releases/latest/download` |
+| 版本 | `C`（默认） | 默认仓库 `pcdn-detector-c`（资源名与 Go 版一致） |
 | 版本 | `Go` | 默认仓库 `pcdn-detector` |
-| 版本 | `C` | 默认仓库 `pcdn-detector-c`（资源名与 Go 版一致） |
 
 - 切换源或版本时「代码仓库」会自动回填；填写其他值即视为自定义仓库，原样使用；
 - 「下载地址前缀」可覆盖自动推导的前缀（资源名仍自动追加），也可直接填完整 http(s) 地址
@@ -132,9 +138,13 @@ logread -e pcdn-detect
 | `bin_path` | `/usr/bin/pcdn-detect` | 二进制路径 |
 | `extra_args` | 空 | 追加参数，**优先级高于 TOML** |
 | `update_source` | `github` | `github` / `cnb` |
-| `build_variant` | `go` | `go` / `c` |
-| `repo` | `Womsxd/pcdn-detector` | 切换源 / 版本时自动回填 |
+| `build_variant` | `c` | `go` / `c`（默认 `c`，C 版使用末尾带 `-c` 的默认仓库） |
+| `repo` | `Womsxd/pcdn-detector-c` | 切换源 / 版本时自动回填 |
 | `download_base` | 空 | 覆盖下载地址前缀 |
 | `allow_overwrite` | `0` | 空间不足时允许覆盖安装（失败无法回滚） |
 | `direct_api` | `0` | 概览页直连 HTTP API |
 | `log_file` | 空 | 自定义日志文件路径；留空时用 `logread` 读取 syslog（默认配置未写入该项，需要时手动添加） |
+
+UCI 默认值不再作为 conffile 随包安装，而是放在 `/usr/share/pcdn-detector/pcdn-detector.config`，
+由 `postinst` / `uci-defaults` 在 `/etc/config/pcdn-detector` 缺失时创建：升级保留用户设置，也不会再
+出现 `Existing conffile ... is different` 提示。

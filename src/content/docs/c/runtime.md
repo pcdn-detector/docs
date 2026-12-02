@@ -69,6 +69,7 @@ TPACKET_V2 下**每个帧最多承载一个报文**，所以帧槽数就是可�
   "uptime_seconds": 128,
   "tracked_devices": 1,
   "alerts": 2,
+  "triggered_ports": 1,
   "active_bans": 3,
   "full_banned": 0,
   "upnp_blocked": 0,
@@ -119,6 +120,8 @@ C 版返回运行时诊断而非 Go 堆统计：
 :::
 
 重载前同样会完整校验配置，失败则拒绝并保留旧配置（HTTP 400 / `SIGHUP` 只记日志）。
+HTTP 监听变更若发生在请求线程内（如 `POST /api/v1/reload`）会回退为「保存状态 + 自重启」，响应
+`restart_required` 取 `capture` / `firewall` / `http` 之一。
 
 ## 状态继承
 

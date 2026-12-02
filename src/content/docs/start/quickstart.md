@@ -35,7 +35,7 @@ description: 十分钟内在 OpenWrt 路由器上跑通 PCDN 检测，或纯命�
    [安装与打包](/luci/install/)。
 
 2. **安装检测二进制**：进入 **服务 → PCDN 检测 → 下载/更新**，选择「更新源」（GitHub / CNB）
-   与「版本」（Go / C），点安装。或手动上传：
+   与「版本」（**C 版为默认**，也可切到 Go）；点安装。或手动上传：
 
    ```bash
    scp pcdn-detect-mipsle root@192.168.1.1:/usr/bin/pcdn-detect
@@ -85,7 +85,7 @@ description: 十分钟内在 OpenWrt 路由器上跑通 PCDN 检测，或纯命�
 
 | 检查项 | 期望结果 |
 | --- | --- |
-| `pcdn-detect -v` | 输出 `0.0.1-beta.2+<git 短哈希>` 之类的版本号 |
+| `pcdn-detect -v` | 输出 `0.0.1+<git 短哈希>` 之类的版本号（主版本可能带 `-alpha` / `-beta` 等后缀） |
 | `pcdn-detect -T -c <配置>` | 返回 0，无报错 |
 | 启动日志（`level = "info"`） | 出现「开始监听网卡 br-lan：触发阈值=20，时长=1m0s…」 |
 | 有设备跑 PCDN 时 | 出现「疑似产生PCDN行为」，并列出相关 IP |

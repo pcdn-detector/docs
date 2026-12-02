@@ -10,7 +10,7 @@ description: 三个仓库的环境要求、提交前检查、CI 流水线与文�
 | 仓库 | 语言 / 工具链 | 依赖管理 | 最低版本依据 |
 | --- | --- | --- | --- |
 | `pcdn-detector` | Go，`CGO_ENABLED=0` | Go modules | `go.mod` 声明 **1.27.3** |
-| `pcdn-detector-c` | C23，GCC 14+ / Clang 18+ | git submodule（`third_party/`） | 编译器需支持 `-std=c23` |
+| `pcdn-detector-c` | C23，GCC 13+ / Clang 16+（`-std=c23` 需 GCC 14+ / Clang 18+） | git submodule（`third_party/`） | 编译器需支持 `-std=c23` |
 | `luci-app-pcdn-detector` | Lua / LuCI / shell | 随 OpenWrt 源码树 | OpenWrt 21.02+ 或含 `luci-compat` 的 LEDE |
 
 三个仓库都不需要 libpcap：抓包分别基于 `AF_PACKET` + TPACKET_V3（Go）与 TPACKET_V2（C）。
@@ -21,11 +21,11 @@ Go 版最低要求为 `go.mod` 声明的 **1.27.3**，CI 使用 `go-version-file
 
 ## 通用流程
 
-1. **Fork 并从默认分支建分支**（Go / C 仓库默认分支为 `master`），命名如
+1. **Fork 并从默认分支建分支**（Go / C / LuCI 仓库默认分支为 `main`），命名如
    `fix/nftables-timeout`、`feat/upnp-whitelist`。
 2. **一个 PR 只做一件事**，保持改动聚焦。
 3. **每个提交都要有 `Signed-off-by`**（DCO），用 `git commit -s` 自动添加；漏了可
-   `git rebase --signoff master` 补。
+   `git rebase --signoff main` 补。
 4. **PR 即视为同意 CLA**（`CLA.md`），无需单独签署文件；不满足 CLA 的 PR 不会合并。
 5. **Commit / PR 标题用 Conventional Commits**：`feat:`、`fix:`、`docs:`、`refactor:`、
    `test:`、`ci:`、`chore:`，可带作用域（`fix(firewall): …`）。
@@ -51,6 +51,11 @@ Go 版最低要求为 `go.mod` 声明的 **1.27.3**，CI 使用 `go-version-file
 | C `release.yml` | 同 Go：多架构产物 + 校验 + Release |
 | LuCI `release.yml` | 矩阵构建（23.05 → `.ipk`、25.12 → `.apk`）→ 收集包 → 建 tag 与 Release |
 | LuCI | **没有独立 CI**：前端只有 Lua / HTML / shell，合并前靠人工按上面的检查命令自检 |
+
+三个仓库都另有一份 **CNB 流水线（`.cnb.yml`）**，负责把 GitHub 的分支 / Tag / Release 同步到 CNB
+镜像（默认每天定时同步，也支持手动触发）：仓库与 Release 以 GitHub 为准，`sync-github-repo.sh`
+同步分支与 Tag，`sync-github-release.sh` 在检测到新 Tag 后逐个同步 Release 附件（可用 `SYNC_RELEASE_ASSETS`、
+`RELEASE_TAG` 等环境变量控制）。只改 CNB 侧不会回流到 GitHub。
 
 ## 文档同步约定（三个仓库共通）
 

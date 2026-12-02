@@ -12,32 +12,43 @@ description: 目录结构、页面职责、保存链路约定、本地迭代与�
 luci-app-pcdn-detector/
 ├── Makefile                                      # OpenWrt 打包（noarch）
 ├── scripts/build-openwrt.sh                      # 官方 SDK 构建 ipk / apk
+├── third_party/toml-patch/toml-patch.js          # 前端预设改写用的 TOML 补丁库（MIT）
 ├── luasrc/
 │   ├── controller/pcdn-detector.lua              # 菜单、页面与后端接口（getconfig / savechunk / …）
 │   ├── model/pcdn_toml.lua                       # TOML 只读解析（状态 / 统计）
 │   ├── model/pcdn_util.lua                       # JSON、进程、HTTP、格式化
 │   ├── model/cbi/pcdn-detector/
 │   │   ├── overview.lua                          # 概览 + 服务设置（UCI）
-│   │   ├── config.lua                            # 完整 TOML 文本编辑
+│   │   ├── config.lua                            # 完整 TOML 文本编辑 + 场景预设
 │   │   ├── log.lua                               # 日志
 │   │   └── update.lua                            # 下载源设置
 │   └── view/pcdn-detector/
 │       ├── status.htm                            # 状态卡片 + 服务控制
-│       ├── config.htm                            # TOML 文本编辑器
+│       ├── config.htm                            # TOML 文本编辑器 + 预设
 │       ├── log.htm                               # 日志查看器
 │       └── update.htm                            # 下载面板
 ├── root/
-│   ├── etc/config/pcdn-detector                  # UCI 配置
 │   ├── etc/init.d/pcdn-detector                  # procd 服务（缺配置时让程序自动生成）
 │   ├── etc/uci-defaults/40_luci-pcdn-detector    # 首次安装初始化
-│   └── usr/share/pcdn-detector/update.sh         # 下载 / 安装 / 回滚
+│   └── usr/share/pcdn-detector/
+│       ├── pcdn-detector.config                  # 默认 UCI 配置模板（安装时复制到 /etc/config）
+│       └── update.sh                             # 下载 / 安装 / 回滚
 └── po/zh-cn/pcdn-detector.po
 ```
+
+> `/etc/config/pcdn-detector` 不随包安装，也不注册为 conffile：包内只带
+> `/usr/share/pcdn-detector/pcdn-detector.config` 模板，由 `postinst` 与 `uci-defaults` 在文件缺失时
+> 创建，升级时保留用户设置。页面会写回更新源 / 版本 / 仓库 / 开机自启等，避免这些改动触发
+> `Existing conffile ... is different` 提示。
 
 ## 核心约定
 
 **保存链路不解析 TOML。**「配置编辑」有意把文件当纯文本：前端整段回传，后端只做校验、落盘、
 热重载。`pcdn_toml.lua` 仅用于状态页 / 统计里读取少量字段。不要在保存路径加解析或字段提取。
+
+**预设改写走 toml-patch。** 场景预设 / 快捷配置只改浏览器里的文本：默认用随包的
+`@decimalturn/toml-patch`（`third_party/toml-patch/`，MIT）按 `[section]` 就地替换键值并保留注释，
+库未就绪或解析失败时回退到纯文本改写。
 
 **大配置分片上传。** 每片最多 1000 字符（UTF-8 约 4KiB），`POST savechunk` 追加到
 `/tmp/pcdn-detect.save.part`，全部发完后 `POST savecommit` 统一校验、落盘、热重载。这样绕开
@@ -100,7 +111,7 @@ rm -rf "$tmp"
 
 **加 UCI 选项**（如新增一个启动参数）：
 
-1. `root/etc/config/pcdn-detector` 加默认值；
+1. `root/usr/share/pcdn-detector/pcdn-detector.config` 模板加默认值；
 2. `root/etc/init.d/pcdn-detector` 的 `load_options` 读取并拼进启动命令；
 3. `model/cbi/pcdn-detector/overview.lua` 加表单项；
 4. `docs/usage.md` 的 UCI 选项表同步。

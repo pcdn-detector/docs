@@ -30,7 +30,7 @@ Conan / vcpkg / Meson WrapDB 中的包，只需保证头文件与源文件路径
 
 | 用途 | 包 | 说明 |
 | --- | --- | --- |
-| 必需 | C23 编译器、`make`、`git` | gcc 14+ 或 clang 18+（需支持 `-std=c23`）；`git` 只用于拉 submodule |
+| 必需 | C23 编译器、`make`、`git` | gcc 13+ 或 clang 16+；Makefile 用 `-std=c23`（需 gcc 14+ / clang 18+，更旧的改为 `-std=c2x`）；`git` 只用于拉 submodule |
 | 必需 | `binutils`、`file`、`coreutils` | `objcopy`/`strip` 拆符号、`file` 校验产物、`sha256sum` 校验工具链 |
 | 必需 | `tar` + `xz` / `gzip` | 解压交叉工具链 |
 | 下载 | `curl` 或 `wget` | 工具链与 zig 安装包 |
@@ -173,7 +173,7 @@ readelf -p .gnu_debuglink bin/pcdn-detect  # 应显示 pcdn-detect.debug
 | `MUSL_CC` | `musl-gcc` → `x86_64-linux-musl-gcc` → `cc` | 本机静态构建使用的编译器 |
 | `KERNEL_HEADERS_DIR` | `/usr/include` | 编译器找不到 `linux/filter.h` 时追加的目录（`-idirafter`，musl 头文件优先） |
 | `STRIP_FLAGS` | `--strip-unneeded` | 例如 `--strip-debug` 只删调试段 |
-| `VARIANT` | 空 | 产物放 `bin/<variant>/`、中间文件放 `build/<variant>/` |
+| `VARIANT` | 空 | 产物放 `bin/<variant>/`、中间文件放 `build/<variant>/<arch>/`（同一目录连续构建多架构时按架构隔离，避免复用上一个架构的 `.o`） |
 
 `DEBUG` / `STATIC` / `PIE` / `ARCH` 变化时会自动重新链接，不同组合的目标文件分目录存放
 （`build/local`、`build/static`、`build/<arch>`，`PIE=0` 加 `-nopie` 后缀），来回切换不需要

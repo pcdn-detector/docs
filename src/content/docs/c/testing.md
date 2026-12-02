@@ -30,7 +30,7 @@ make STATIC=1 test         # 用 musl 静态工具链重跑全部测试
 ## 手工自检
 
 ```bash
-# 版本（形如 0.0.1-beta.2+<git hash>）
+# 版本（形如 0.0.1+<git hash>，主版本可带 -alpha / -beta 等预发布后缀）
 ./bin/pcdn-detect --version
 
 # 生成模板（目录须存在，不覆盖）

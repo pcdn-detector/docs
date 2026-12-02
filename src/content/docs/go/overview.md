@@ -76,7 +76,7 @@ make all        # mipsle / mips / armv7 / arm64 / amd64
 
 - 构建参数固定 `CGO_ENABLED=0`、`-trimpath`、`-ldflags "-s -w -buildid="`。
 - 版本通过 `-X main.baseVersion=... -X main.gitHash=...` 注入，`-v` 输出形如
-  `0.0.1-beta.2+<git 短哈希>`；未注入时显示 `+unknown`。
+  `0.0.1+<git 短哈希>`（主版本可带 `-alpha` / `-beta` 等预发布后缀）；未注入时显示 `+unknown`。
 - 交叉编译细节与架构对照见[编译与交叉编译](/deploy/build/)。
 
 ## 与其他仓库的关系

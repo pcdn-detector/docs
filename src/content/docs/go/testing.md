@@ -48,8 +48,9 @@ make build
 ./bin/pcdn-detect -v
 ```
 
-期望输出形如 `0.0.1-beta.2+<git 短哈希>`。哈希是 SemVer build metadata，直接 `go build` 未注入时
-为 `+unknown`。CI 里可用 `make VERSION=... GIT_HASH=... build` 固定版本。
+期望输出形如 `0.0.1+<git 短哈希>`（主版本可带 `-alpha` / `-beta` 等预发布后缀）。哈希是 SemVer
+build metadata，直接 `go build` 未注入时为 `+unknown`。CI 里可用
+`make VERSION=... GIT_HASH=... build` 固定版本。
 
 ## 配置自检
 

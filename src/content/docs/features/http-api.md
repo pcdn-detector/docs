@@ -34,23 +34,24 @@ device_ip_limit = 200      # /api/v1/peers 单页最多返回的对端 IP 数
 | 项目 | 限制 | 超限响应 |
 | --- | --- | --- |
 | 请求行 | 4 KiB | 414 |
-| 请求头单行 | 4 KiB | 431 |
-| 请求头总量 | 16 KiB | 431 |
+| 请求头单行 | 4 KiB（仅 Go 版） | 431 |
+| 请求头总量 | 16 KiB（C 版额外限最多 64 个头） | 431 |
 | 请求体 | 1 MiB，仅 `Content-Length` | 413；chunked 等返回 501 |
 | 读请求头 | 5s | 断开连接 |
+| 读取请求体 | 5s（仅 C 版） | 断开连接 |
 | 空闲 keep-alive | 30s | 断开连接 |
 | 响应写 | 10s | 断开连接 |
 
 不支持 HTTPS / HTTP-2 / `Transfer-Encoding: chunked` 请求体。正常响应带标准 `Date` 头，不写
-`Server` 头；C 版由传输层直接生成的协议级错误（413 / 414 / 431 / 501）不带 `Date`。
-错误响应统一为 `{"error":"..."}`。
+`Server` 头；C 版由传输层直接生成的协议级错误（413 / 414 / 431 / 501）不带 `Date`。错误响应统一为
+`{"error":"..."}`。
 
 ## 端点
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/v1/health` | 存活探测：`{"status":"ok","uptime_seconds":N}` |
-| GET | `/api/v1/status` | 跟踪设备数、累计告警数、当前封禁条目数、全端口封禁设备数、UPnP 状态 |
+| GET | `/api/v1/status` | 跟踪设备数、累计告警数、累计触发端口数、当前封禁条目数、全端口封禁设备数、UPnP 状态 |
 | GET | `/api/v1/devices` | 设备级汇总：每设备 IPv4 / IPv6 端口条目数与封禁数（不含明细） |
 | GET | `/api/v1/device` | 单设备端口明细，可按地址族与封禁状态筛选，分页 |
 | GET | `/api/v1/peers` | 按需读取单个端口的对端 IP 列表，分页 |
@@ -83,6 +84,7 @@ curl -s -H 'Authorization: Bearer <token>' localhost:8080/api/v1/status
 {
   "tracked_devices": 1,
   "alerts": 2,
+  "triggered_ports": 1,
   "port_evictions": 0,
   "port_drops": 0,
   "devices": [
@@ -99,14 +101,17 @@ curl -s -H 'Authorization: Bearer <token>' localhost:8080/api/v1/status
 }
 ```
 
-顶层两个累计计数对应 `[memory] max_ports` 的生效情况：
+顶层三个累计计数：
 
 | 字段 | 含义 |
 | --- | --- |
-| `port_evictions` | 因达到 `max_ports` 被提前过期的端口数 |
-| `port_drops` | 因上限且无端口可淘汰而丢弃的新端口报文数 |
+| `alerts` | 累计告警事件数：同一端口可多次计数（首次「疑似」+ 持续期内每批新增对端各算一次） |
+| `triggered_ports` | 累计触发端口数：按「设备 MAC + 端口 + 协议 + 地址族」的告警会话计数，**一轮告警只计一次**；端口在「PCDN行为结束」或手动解封后再次达到阈值，才算新的一次触发 |
+| `port_evictions` / `port_drops` | 对应 `[memory] max_ports` 的生效情况（提前过期端口数 / 丢弃的新端口报文数） |
 
-两者为 0 表示上限尚未生效。
+`alerts` 与 `triggered_ports` 的区别：前者数的是**告警事件**，后者数的是**触发过告警的端口**。
+同一端口持续产生流量会不断累加 `alerts`，但 `triggered_ports` 保持不变；只有一轮会话结束后再次
+触发，`triggered_ports` 才 +1。三者（含 `port_evictions` / `port_drops`）为 0 表示尚未发生。
 
 查看某设备端口明细用 `/api/v1/device`（`mac` 必填）：
 
@@ -132,7 +137,8 @@ curl -s -H 'Authorization: Bearer <token>' localhost:8080/api/v1/status
 `limit`（默认取 `device_ip_limit`，不得超过它）、`page`。`peer_count` 是真实对端数，不受分页影响；
 IP 按地址数值序排序，只构造当前页。
 
-未跟踪的设备 / 端口返回 404，参数非法返回 400。
+未跟踪的设备 / 端口返回 404，参数非法返回 400。手动解封同时结束该端口当前轮次的告警会话
+（IPv4 / IPv6 一起重置）：若流量仍满足阈值，下次扫描会重新触发并重新封禁，`triggered_ports` 再 +1。
 
 ## `/dev/memory`
 
@@ -179,6 +185,9 @@ curl -XPOST localhost:8080/api/v1/reload     # 启用 [http] 后
 | `[http]` enabled / listen | **原地重启监听**（仅监听，不重启进程） |
 
 `[capture] protocol` 变化时，若防火墙已启用，会一并原地重建防火墙后端。
+
+HTTP 新监听实际绑定成功后才报告重载成功；绑定失败时保留旧服务，同端口地址重叠时失败会尝试恢复
+旧监听。无效端口（负数或超过 65535）在配置预检阶段即被拒绝。
 
 ### 兜底重启
 

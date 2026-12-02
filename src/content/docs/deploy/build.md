@@ -49,14 +49,15 @@ make GIT_HASH=dev build
 
 - 构建参数：`CGO_ENABLED=0`、`-trimpath`、`-ldflags "-s -w -buildid="`，即**纯静态、无 CGO**。
 - 版本通过 `-ldflags "-X main.baseVersion=... -X main.gitHash=..."` 注入。`-v` 输出形如
-  `0.0.1-beta.2+<git 短哈希>`，哈希作为 SemVer build metadata；直接 `go build` 未注入时显示
-  `+unknown`。
+  `0.0.1+<git 短哈希>`，哈希作为 SemVer build metadata；主版本可带预发布后缀（如 `-alpha`、
+  `-beta`），例如 `0.0.1-beta.1+<git 短哈希>`。直接 `go build` 未注入时显示 `+unknown`。
 - 清理：`make clean`。
 
 ## C 版
 
-需要支持 **C23** 的编译器（GCC 14+ / Clang 18+）。使用更旧的版本（如 GCC 13 / Clang 16）时，
-需把 Makefile 中的 `-std=c23` 改为 `-std=c2x`。依赖以 **git submodule** 放在 `third_party/`：
+需要支持 **C23** 的编译器（GCC 13+ / Clang 16+）。Makefile 使用 `-std=c23`，实际需要 **GCC 14+ /
+Clang 18+**；更旧的版本（如 GCC 13 / Clang 16）需把 Makefile 中的 `-std=c23` 改为 `-std=c2x`。
+依赖以 **git submodule** 放在 `third_party/`：
 
 ```bash
 git submodule update --init --recursive   # 或 make deps
