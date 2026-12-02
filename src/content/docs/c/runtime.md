@@ -45,20 +45,14 @@ TPACKET_V2 下**每个帧最多承载一个报文**，所以帧槽数就是可�
 `src/http.c` 自实现 HTTP/1.1：**每个连接一个线程**，请求行与请求头用 picohttpparser 解析，
 支持 keep-alive、`Content-Length`、`Date` 头；不实现 TLS，因此不依赖 OpenSSL 等库。
 
-| 项目 | 限制 | 超限响应 |
-| --- | --- | --- |
-| 请求行 | 4 KiB | 414 |
-| 请求头单行 | 4 KiB | 431 |
-| 请求头总量 | 16 KiB | 431 |
-| 请求体 | 1 MiB，仅 `Content-Length` | 413；chunked 等返回 501 |
-| 读请求头 | 5s | 断开连接 |
-| 空闲 keep-alive | 30s | 断开连接 |
-| 响应写 | 10s | 断开连接 |
+各项目的大小限制与超限状态码与 Go 版统一，完整表格见
+[HTTP API 的传输层限制](/features/http-api/#传输层限制)。C 版的差异点：
 
-- 不支持 HTTPS / HTTP-2 / chunked 请求体；协议级错误（413/414/431/501）返回 `{"error":"..."}`，
-  由传输层直接生成，**不带 `Date` 头**；正常响应带标准 `Date`（IMF-fixdate），不写 `Server`。
+- 请求头总量额外限制最多 64 个头；另对读取请求体施加 5s 超时；
+- 协议级错误（413/414/431/501）由传输层直接生成，返回 `{"error":"..."}` 且**不带 `Date` 头**；
+  正常响应带标准 `Date`（IMF-fixdate），不写 `Server`；
 - 错误码集合：400（参数错误 / 重载失败）、401、404、405（带 `Allow`）、413、414、431、501、
-  503（依赖未启用）。
+  503（依赖未启用）；
 - 线程数 ≈ 并发连接数，可用 `/dev/memory` 的 `threads` 观察峰值。
 
 端点与参数与 Go 版完全相同，见 [HTTP API](/features/http-api/)。`/api/v1/status` 的字段：

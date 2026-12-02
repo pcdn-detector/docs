@@ -111,7 +111,7 @@ C 版的依赖、调试符号拆分、交叉工具链细节与产物校验见仓
 ```bash
 ./bin/pcdn-detect -v                      # 版本与构建号
 ./bin/pcdn-detect -T -c /path/config.toml # 只校验配置，0 = 通过
-./bin/pcdn-detect --init-config /etc/pcdn-detect   # 生成默认模板（目录须已存在）
+./bin/pcdn-detect --init-config /etc/pcdn-detect   # 生成默认模板（目录须已存在，不覆盖）
 ```
 
-`--init-config` 不覆盖已有文件，也不在当前目录留副本；它**不加载**配置，生成后即退出。
+各选项的完整语义见[命令行参数](/reference/cli/#语义要点)。

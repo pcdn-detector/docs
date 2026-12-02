@@ -20,8 +20,8 @@ description: pcdn-detector-c 的线程模型、模块划分、无 GC 设计以�
 | blocker | 消费事件并执行防火墙命令（命令经 `sh -c`，受 `timeout` 约束） |
 | HTTP 服务 | **每个连接一个线程**，最坏线程数 ≈ 并发连接数 |
 
-`/dev/memory` 的 `threads` 字段读取 `/proc/self/status` 的 `Threads`，包含抓包 / 扫描 / blocker
-等常驻线程，可用来观察连接数峰值。
+因为 HTTP 每连接一线程，线程数是并发连接数的上限参考；`/dev/memory` 的 `threads` 字段可观察峰值，
+字段清单见[运行时与传输层](/c/runtime/#devmemory)。
 
 ## 无 GC 的含义
 

@@ -66,13 +66,7 @@ snaplen = 256
 | `interface` | 空（**必填**） | 监听网卡，如 `br-lan`、`br0`、`eth0` |
 | `promisc` | `true` | 混杂模式；关闭后只能看到发往/发出本机的帧（`br-lan` 等网桥接口上可以关闭，见下） |
 | `protocol` | `udp` | `udp` / `tcp` / `all`，大小写不敏感；同时决定内核 BPF 放行范围 |
-| `frame_size` | `2048` | 单帧上限，须能整除 `block_size` |
-| `block_size` | `65536` | 每块大小，须为页大小（4096）与 `frame_size` 的整数倍 |
-| `num_blocks` | `4` | 块数量，≥ 1 |
-| `snaplen` | `256` | 内核每包复制到用户态的最大字节数 |
-
-环形缓冲合计 = `block_size × num_blocks`，默认 **256KiB**。缓冲与 `snaplen` 的取舍、容量估算
-与预设组合见[内存与性能](/config/memory/)。
+| `frame_size` / `block_size` / `num_blocks` / `snaplen` | `2048` / `65536` / `4` / `256` | 环形缓冲与截断参数，合计 256KiB；约束、预设与调优见[内存与性能](/config/memory/) |
 
 ::::note[`br-lan` 等网桥接口上可以关闭混杂模式]
 在路由器上监听 `br-lan` 时，「设备 ↔ 公网」流量的帧目的 MAC 都是路由器自身，经三层转发进入

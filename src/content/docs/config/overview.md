@@ -89,6 +89,5 @@ curl -XPOST localhost:8080/api/v1/reload   # 启用 [http] 后
 pcdn-detect --init-config /etc/pcdn-detect
 ```
 
-在指定目录写出 `pcdn-detect.toml` 并退出。目录必须已存在；目标文件已存在则报错、**不覆盖**；
-生成过程不加载配置，也不会在当前目录留下文件。模板内容来自二进制内置的
-`defaultConfigTemplate`，会随版本更新。
+在指定目录写出 `pcdn-detect.toml` 并退出，模板来自二进制内置的 `defaultConfigTemplate`，随版本
+更新。目录必须已存在、目标文件已存在则报错不覆盖，完整语义见[命令行参数](/reference/cli/#语义要点)。

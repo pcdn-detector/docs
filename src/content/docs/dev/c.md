@@ -76,8 +76,7 @@ make PIE=0                   # 个别老内核 / 需要固定加载地址时
 | 手段 | 用途 |
 | --- | --- |
 | `pcdn-detect -T -c <配置>` | 配置校验，与热重载同一套逻辑 |
-| `/dev/memory` 的 `threads` | 观察线程数（HTTP 每连接一线程，最坏 ≈ 并发连接数） |
-| `rss_bytes` / `vm_bytes` | 实际内存占用，替代 Go 的堆统计 |
+| `/dev/memory` | 线程数（每连接一线程）、`rss_bytes` / `vm_bytes` 等运行诊断，字段见[运行时与传输层](/c/runtime/#devmemory) |
 | `file` / `readelf` | 校验产物是否 `static-pie`、符号是否已拆分 |
 
 排查崩溃时注意：旧 blocker / firewall 对象会保留到进程退出，避免并发 HTTP 请求持有悬空指针；
